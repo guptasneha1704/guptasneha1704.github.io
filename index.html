@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sneha Gupta portfolio</title>
-<meta name="claude:search" content="A personal portfolio website for a data analyst, with an animated hero, a floating Benford's Law bar chart, count-up key figures, internship experience, a filterable grid of analytics, audit and machine-learning projects with star ratings and a contact button on each, a floating certificate strip, skills, education and contact links. Black, white and mint design with gentle floating motion. Also called a resume site or developer portfolio.">
+<meta name="claude:search" content="A personal portfolio website for a data analyst, with an animated hero, a floating Benford's Law bar chart, count-up key figures, internship experience, a filterable grid of analytics, audit and machine-learning projects with star ratings and a contact button on each, a floating certificate strip with photo thumbnails that open full size, skills, education and contact links. Black, white and mint design with gentle floating motion. Also called a resume site or developer portfolio.">
 <meta name="description" content="Sneha Gupta: Data Analyst. SQL, Power BI, Python and Excel projects in audit analytics, reconciliation and risk.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -214,7 +214,7 @@ nav .in{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px)}
 #certificates{background:var(--dk);color:#f4f4f2;overflow:hidden}
 #certificates .lead{color:#b9bbbd}
 .strip{margin-top:36px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.track{display:flex;gap:22px;width:max-content;padding:22px 0;animation:slide 38s linear infinite}
+.track{display:flex;align-items:flex-start;gap:22px;width:max-content;padding:22px 0;animation:slide 38s linear infinite}
 .strip:hover .track{animation-play-state:paused}
 @keyframes slide{to{transform:translateX(calc(-50% - 11px))}}
 .cert{width:300px;flex:none;border-radius:20px;padding:22px;background:#161616;border:1px solid #2a2a2a;animation:float 6s ease-in-out infinite;transition:border-color .3s,background .3s}
@@ -224,15 +224,27 @@ nav .in{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px)}
 .cert b{display:block;font:700 18px/1.25 "Space Grotesk",sans-serif}
 .cert span{display:block;margin-top:8px;font-size:14px;color:#b9bbbd}
 .cert a{display:inline-flex;margin-top:12px;font-size:14px;font-weight:600;color:var(--mint);min-height:32px;align-items:center}
+.thumb{display:block;width:100%;aspect-ratio:4/3;margin:0 0 16px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#222;cursor:zoom-in}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:transform .4s}
+.thumb:hover img{transform:scale(1.06)}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 16px}
+.lb img{max-width:min(960px,100%);max-height:78vh;border-radius:12px;box-shadow:0 30px 60px rgba(0,0,0,.6);animation:up .35s both}
+.lb p{color:#f4f4f2;font-weight:600;text-align:center}
+.lb button{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#0a0a0a;font-size:26px;line-height:1;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.track{flex-wrap:wrap;width:auto}.cert.dup{display:none}}
 </style>
 <section class="band" id="certificates">
   <div class="wrap">
     <h2>Certificates</h2>
-    <p class="lead">Courses and training behind the projects. Hover to pause.</p>
+    <p class="lead">Courses and training behind the projects. Hover to pause, click a certificate to see it full size.</p>
   </div>
   <div class="strip"><div class="track" id="track"></div></div>
 </section>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Certificate">
+  <button type="button" id="lb-x" aria-label="Close">×</button>
+  <img id="lb-img" alt="">
+  <p id="lb-cap"></p>
+</div>
 
 <style>
 .skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:28px}
@@ -308,12 +320,20 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft);border-top:1p
 {
   /* ===================== EDIT HERE =====================
      CERTIFICATES: to add one, copy a line and change the text.
-     link is optional: paste the certificate's https:// URL or leave it ''. */
+     img  (optional): photo in the certificates folder, e.g. 'certificates/power-bi.jpg'
+     link (optional): the certificate's online https:// URL
+     Leave either as '' if you don't have it. */
   const CERTIFICATES = [
-    { name: 'Artificial Intelligence and Machine Learning', by: 'Techgyan Technologies (IIT Delhi)', link: '' },
-    { name: 'Power BI', by: 'OfficeMaster', link: '' },
-    { name: 'Data Analytics with MySQL and Power BI', by: 'SkilledUp (GenX)', link: '' },
-    { name: 'Generative AI and AI Native Development', by: 'Pickl.AI (TransOrg Analytics) · 30 hours, Apr 2026', link: '' },
+    { name: 'Data Science and Analytics Internship', by: 'Amdox Technologies · Apr to May 2026', img: 'certificates/amdox-internship.jpg', link: '' },
+    { name: 'Data Analytics Internship', by: 'Internship Studio · Aug to Nov 2026', img: 'certificates/internship-studio-internship.jpg', link: '' },
+    { name: 'Artificial Intelligence and Machine Learning Workshop', by: 'Techgyan Technologies · R&I Park, IIT Delhi · Aug 2025', img: 'certificates/techgyan-ai-ml-iit-delhi.jpg', link: '' },
+    { name: 'Artificial Intelligence and Machine Learning Workshop', by: 'Techgyan Technologies · IIT Kanpur · Aug 2025', img: 'certificates/techgyan-ai-ml-iit-kanpur.jpg', link: '' },
+    { name: 'ChatGPT and AI Tools Workshop', by: 'Techgyan Technologies · R&I Park, IIT Delhi · Aug 2025', img: 'certificates/techgyan-chatgpt-ai-tools.jpg', link: '' },
+    { name: 'Power BI Workshop', by: 'OfficeMaster · Feb 2026', img: 'certificates/officemaster-power-bi.jpg', link: '' },
+    { name: 'GenX: Data Analytics with MySQL and Power BI', by: 'SkilledUp · Oct 2025', img: 'certificates/skilledup-data-analytics.jpg', link: '' },
+    { name: 'Generative AI and AI Native Development', by: 'Pickl.AI (TransOrg Analytics) · 30 hours, Apr 2026', img: '', link: '' },
+    { name: 'Data Science and Analytics Training', by: 'Amdox Technologies · Apr to May 2026', img: 'certificates/amdox-training.jpg', link: '' },
+    { name: 'Data Analytics Internship Training', by: 'Internship Studio · Nov 2026', img: 'certificates/internship-studio-training.jpg', link: '' },
   ];
 
   /* RATINGS: paste your Firebase project ID and Web API key here (see setup steps). */
@@ -523,13 +543,33 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft);border-top:1p
   const SEAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.8 7 22l5-3 5 3-1.5-8.2"/><path d="m9.5 9 1.8 1.8L14.8 7.3"/></svg>';
   const certHTML = (c, i, dup) => `
     <div class="cert${dup ? ' dup' : ''}" style="animation-delay:${-(i * 1.3)}s" ${dup ? 'aria-hidden="true"' : ''}>
-      <div class="seal">${SEAL}</div>
+      ${c.img ? `<button type="button" class="thumb" data-img="${esc(c.img)}" data-cap="${esc(c.name)}" ${dup ? 'tabindex="-1"' : ''} aria-label="View ${esc(c.name)} certificate"><img src="${esc(c.img)}" alt="${esc(c.name)} certificate" loading="lazy"></button>` : ''}
+      <div class="seal"${c.img ? ' hidden' : ''}>${SEAL}</div>
       <b>${esc(c.name)}</b><span>${esc(c.by)}</span>
       ${/^https:\/\//.test(c.link || '') ? `<a href="${esc(c.link)}" ${dup ? 'tabindex="-1"' : ''}>View certificate →</a>` : ''}
     </div>`;
   const certs = CERTIFICATES.length < 4 ? [...CERTIFICATES, ...CERTIFICATES] : CERTIFICATES;
-  document.getElementById('track').innerHTML =
-    certs.map((c, i) => certHTML(c, i, false)).join('') + certs.map((c, i) => certHTML(c, i, true)).join('');
+  const track = document.getElementById('track');
+  track.innerHTML = certs.map((c, i) => certHTML(c, i, false)).join('') + certs.map((c, i) => certHTML(c, i, true)).join('');
+
+  // A missing photo falls back to the seal icon
+  track.querySelectorAll('.thumb img').forEach(im => im.addEventListener('error', () => {
+    const b = im.closest('.thumb'); b.nextElementSibling.hidden = false; b.remove();
+  }));
+
+  // Lightbox
+  const lb = document.getElementById('lb'), lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap');
+  let lastFocus = null;
+  const closeLb = () => { lb.hidden = true; lbImg.removeAttribute('src'); if (lastFocus) lastFocus.focus(); };
+  track.addEventListener('click', e => {
+    const b = e.target.closest('.thumb'); if (!b) return;
+    lastFocus = b;
+    lbImg.src = b.dataset.img; lbImg.alt = b.dataset.cap + ' certificate'; lbCap.textContent = b.dataset.cap;
+    lb.hidden = false; document.getElementById('lb-x').focus();
+  });
+  document.getElementById('lb-x').addEventListener('click', closeLb);
+  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
 
   // Skills
   const SK = [
